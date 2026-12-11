@@ -1,0 +1,52 @@
+platform :ios, '16.0'
+use_frameworks!
+
+target 'BasicApp' do
+  pod 'RealmSwift', '10.35.0'
+  pod 'Alamofire', '5.6.4'
+  pod 'Swinject', '2.8.3'
+  pod 'RxSwift', '6.5.0'
+  pod 'RxCocoa', '6.5.0'
+end
+
+# Deployment target pod'ов должен совпадать с приложением (Xcode 26+).
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+    end
+  end
+
+  # Явная зависимость от Pods — сборка через .xcodeproj тоже работает.
+  begin
+    pods_target = installer.pods_project.targets.find { |t| t.name == 'Pods-BasicApp' }
+    if pods_target
+      installer.aggregate_targets.map(&:user_project).compact.uniq.each do |project|
+        app_target = project.targets.find { |t| t.name == 'BasicApp' }
+        next unless app_target
+        next if app_target.dependencies.any? do |d|
+          d.target_proxy && d.target_proxy.remote_info == 'Pods-BasicApp'
+        end
+
+        file_ref = project.files.find { |f| f.path == 'Pods/Pods.xcodeproj' } || project.new_file('Pods/Pods.xcodeproj')
+        proxy = project.new(Xcodeproj::Project::Object::PBXContainerItemProxy)
+        proxy.container_portal = file_ref.uuid
+        begin
+          proxy.proxy_type = '1'
+        rescue StandardError
+          proxy.proxy_type = 1
+        end
+        proxy.remote_global_id_string = pods_target.uuid
+        proxy.remote_info = 'Pods-BasicApp'
+
+        dependency = project.new(Xcodeproj::Project::Object::PBXTargetDependency)
+        dependency.target_proxy = proxy
+        dependency.name = 'Pods-BasicApp'
+        app_target.dependencies << dependency
+        project.save
+      end
+    end
+  rescue StandardError => e
+    Pod::UI.warn "Не удалось добавить зависимость от Pods-BasicApp: #{e.message}. Откройте BasicApp.xcworkspace."
+  end
+end

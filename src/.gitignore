@@ -1,0 +1,6 @@
+# Зависимости CocoaPods (восстанавливаются командой `pod install`)
+Pods/
+
+# Пользовательские настройки Xcode
+*.xcuserdatad/
+xcuserdata/

@@ -1,0 +1,27 @@
+name: BasicApp
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    SWIFT_VERSION: "5.7"
+targets:
+  BasicApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - BasicApp
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.evgenij.basicapp
+      CODE_SIGN_STYLE: Automatic
+      DEVELOPMENT_TEAM: UFYB7LRQ76
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+      GENERATE_INFOPLIST_FILE: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+      SWIFT_VERSION: "5.7"
